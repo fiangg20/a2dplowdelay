@@ -44,6 +44,7 @@ internal sealed class MainForm : Form
 
     private AppSettings _settings;
     private bool _isBoosted;
+    private bool _isExiting;
 
     public MainForm()
     {
@@ -222,12 +223,7 @@ internal sealed class MainForm : Form
         trayMenu.Items.Add("Open", null, (_, _) => RestoreFromTray());
         trayMenu.Items.Add("Toggle Low Delay", null, (_, _) => ToggleBoost());
         trayMenu.Items.Add(new ToolStripSeparator());
-        trayMenu.Items.Add("Exit", null, (_, _) =>
-        {
-            _pulseTimer.Stop();
-            _trayIcon.Visible = false;
-            Application.Exit();
-        });
+        trayMenu.Items.Add("Exit", null, (_, _) => ExitApp());
 
         _trayIcon = new()
         {
@@ -248,7 +244,7 @@ internal sealed class MainForm : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (e.CloseReason == CloseReason.UserClosing && _settings.MinimizeToTray)
+        if (!_isExiting && e.CloseReason == CloseReason.UserClosing && _settings.MinimizeToTray)
         {
             e.Cancel = true;
             Hide();
@@ -260,6 +256,23 @@ internal sealed class MainForm : Form
         _trayIcon.Visible = false;
         _trayIcon.Dispose();
         base.OnFormClosing(e);
+    }
+
+    private void RestoreFromTray()
+    {
+        Show();
+        WindowState = FormWindowState.Normal;
+        Activate();
+    }
+
+    private void ExitApp()
+    {
+        _isExiting = true;
+        _pulseTimer.Stop();
+        _trayIcon.Visible = false;
+        _trayIcon.Dispose();
+        Close();
+        Application.Exit();
     }
 
     private void ToggleBoost()
