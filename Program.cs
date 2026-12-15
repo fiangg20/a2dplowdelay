@@ -288,8 +288,7 @@ internal sealed class MainForm : Form
 
     private void UpdateLatencyHint()
     {
-        _latencyHintLabel.Text = $"Profile: {_settings.BufferMs} ms cadence
-Saved to AppData";
+        _latencyHintLabel.Text = $"Profile: {_settings.BufferMs} ms cadence\nSaved to AppData";
     }
 
     private static void OpenSettingsUri(string uri)
